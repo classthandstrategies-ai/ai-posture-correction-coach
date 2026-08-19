@@ -1,0 +1,16 @@
+# Web app + deployment dependencies (server side).
+#
+#   pip install -r requirements.txt
+#
+# MediaPipe brings its own OpenCV (opencv-contrib-python) and its pose model, so
+# we don't list OpenCV separately here. On a server that OpenCV needs the system
+# library libGL — the included Dockerfile installs it (see docs/07).
+#
+# Versions below are the exact ones this project was built and tested against.
+
+mediapipe==0.10.18
+numpy==2.5.2
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pillow==12.3.0
+python-multipart==0.0.32

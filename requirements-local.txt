@@ -1,0 +1,18 @@
+# Dependencies for the LOCAL real-time coach (app_local.py).
+#
+#   pip install -r requirements-local.txt
+#
+# MediaPipe pulls in a full OpenCV build (opencv-contrib-python) that CAN open a
+# live window with cv2.imshow(), which is exactly what the desktop coach needs.
+
+mediapipe==0.10.18
+numpy==2.5.2
+
+# Optional: only needed if you also want to run the web app, the dataset/eval
+# scripts, or the tests on this same machine.
+# fastapi==0.141.1
+# uvicorn[standard]==0.52.4
+# pillow==12.3.0
+# python-multipart==0.0.32
+# pytest==9.1.1
+# httpx==0.28.1
