@@ -2,6 +2,16 @@
 
 Goal: a **public URL** anyone can open to try the posture check.
 
+> ✅ **This project is deployed at:**
+> <https://ai-posture-coach-production.up.railway.app> (Railway + Docker).
+>
+> **What actually happened:** we first tried Vercel (Path B). The build failed with
+> `Total bundle size (1538 MB) exceeds the maximum function size (500 MB)` — MediaPipe
+> + OpenCV are simply too big for serverless. We then used **Railway with the
+> Dockerfile (Path A)** and it worked on the first try. Lesson for the viva:
+> *serverless is great for small functions, but heavy computer-vision libraries
+> need a container host.*
+
 ## Important reality check (read this first)
 Our web app needs the **computer-vision libraries** MediaPipe + OpenCV. These are
 large and need a system graphics library (`libGL`). That makes the choice of host

@@ -6,7 +6,7 @@
 # live window with cv2.imshow(), which is exactly what the desktop coach needs.
 
 mediapipe==0.10.18
-numpy==2.5.2
+numpy==1.26.4
 
 # Optional: only needed if you also want to run the web app, the dataset/eval
 # scripts, or the tests on this same machine.

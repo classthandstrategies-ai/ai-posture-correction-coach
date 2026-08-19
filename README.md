@@ -4,6 +4,9 @@
 > tells you—in real time—when to sit up straight, pull your chin back, or level
 > your shoulders. Built for **Project Exhibition‑I (DSN2098)**.
 
+### 🔗 Live demo: **https://ai-posture-coach-production.up.railway.app**
+### 💻 Source: **https://github.com/classthandstrategies-ai/ai-posture-correction-coach**
+
 **100% Python logic.** No posture rules live in the browser — the web page only
 takes a photo and shows the answer that Python worked out.
 
@@ -93,6 +96,16 @@ See [docs/08-team-tasks.md](docs/08-team-tasks.md) for the detailed split.
 Python · [MediaPipe](https://developers.google.com/mediapipe) (pose model) ·
 [OpenCV](https://opencv.org/) · [FastAPI](https://fastapi.tiangolo.com/) ·
 Vercel · a small custom dataset collected by the team.
+
+## Live deployment
+
+The web app is deployed on **Railway** (Docker) at
+<https://ai-posture-coach-production.up.railway.app>.
+
+> We first tried **Vercel** (the original plan) but its serverless Python runtime
+> has a **500 MB function-size limit**, and MediaPipe + OpenCV together weigh
+> **~1.5 GB** — so a Docker host is the correct home for a computer-vision app.
+> The full story and steps are in [docs/07](docs/07-deployment-vercel-sop.md).
 
 ## License
 

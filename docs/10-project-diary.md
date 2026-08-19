@@ -18,7 +18,7 @@ you go. (Mirror this into the official `ProjectDiary` form for submission.)
 | 8 | | Dataset collection | Captured & labelled our own posture photos (doc 04) | M3 | Balanced classes across teammates |
 | 9 | | Calibration & evaluation | Calibrated thresholds; ran accuracy + confusion matrix (doc 11) | M3, M2 | Tuned thresholds from our data |
 | 10 | | Testing & bug-fixing | Found & fixed shoulder-tilt 180° bug; added regression test; full pytest green | M2, All | Real-photo testing paid off |
-| 11 | | Deployment | Deployed the web app to a public URL; updated links | M4 | Docker/Railway path (doc 07) |
+| 11 | | Deployment | Deployed to a public URL. Vercel rejected the 1.5 GB CV bundle (500 MB limit), so deployed on Railway via Docker: https://ai-posture-coach-production.up.railway.app | M4 | Live! Serverless too small for CV libs |
 | 12 | | Docs & rehearsal | Finished docs; rehearsed viva Q&A; built slides | M5, All | Ready for review |
 
 ## Milestones checklist

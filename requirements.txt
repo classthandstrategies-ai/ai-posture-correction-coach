@@ -9,7 +9,7 @@
 # Versions below are the exact ones this project was built and tested against.
 
 mediapipe==0.10.18
-numpy==2.5.2
+numpy==1.26.4
 fastapi==0.141.1
 uvicorn[standard]==0.52.4
 pillow==12.3.0
