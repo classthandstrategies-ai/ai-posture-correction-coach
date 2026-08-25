@@ -57,8 +57,11 @@ def _pick_side(landmarks: dict, min_vis: float) -> Optional[str]:
             total += p[2] if (p is not None and len(p) >= 3) else 0.0
         return total
 
-    left_ok = _visible(landmarks, "left_shoulder", min_vis) and _visible(landmarks, "left_hip", min_vis)
-    right_ok = _visible(landmarks, "right_shoulder", min_vis) and _visible(landmarks, "right_hip", min_vis)
+    # A side is usable if we can at least see its SHOULDER. When you sit at a
+    # desk your hips are usually out of the camera view, so we do NOT require
+    # hips here (that was making the app say "no person" even when it saw you).
+    left_ok = _visible(landmarks, "left_shoulder", min_vis)
+    right_ok = _visible(landmarks, "right_shoulder", min_vis)
     if not left_ok and not right_ok:
         return None
     if left_ok and not right_ok:
@@ -89,7 +92,6 @@ def analyze(landmarks: Optional[dict], thresholds: Optional[dict] = None) -> Pos
         )
 
     shoulder = _xy(landmarks[f"{side}_shoulder"])
-    hip = _xy(landmarks[f"{side}_hip"])
 
     angles: Dict[str, float] = {}
     issues: List[str] = []
@@ -104,10 +106,13 @@ def analyze(landmarks: Optional[dict], thresholds: Optional[dict] = None) -> Pos
             issues.append(config.ISSUE_FORWARD_HEAD)
 
     # ---- 2) TORSO / slouch : line from hip up to the shoulder -----------------
-    torso = geometry.deviation_from_vertical(hip, shoulder)
-    angles["torso_deg"] = round(torso, 1)
-    if torso > thresholds["torso_max_deg"]:
-        issues.append(config.ISSUE_SLOUCH)
+    # Only checked when the hip is actually in view (often not, at a desk).
+    hip_key = f"{side}_hip"
+    if _visible(landmarks, hip_key, min_vis):
+        torso = geometry.deviation_from_vertical(_xy(landmarks[hip_key]), shoulder)
+        angles["torso_deg"] = round(torso, 1)
+        if torso > thresholds["torso_max_deg"]:
+            issues.append(config.ISSUE_SLOUCH)
 
     # ---- 3) SHOULDER LEVELNESS : need BOTH shoulders visible ------------------
     if _visible(landmarks, "left_shoulder", min_vis) and _visible(landmarks, "right_shoulder", min_vis):
@@ -117,6 +122,13 @@ def analyze(landmarks: Optional[dict], thresholds: Optional[dict] = None) -> Pos
         angles["shoulder_tilt_deg"] = round(tilt, 1)
         if tilt > thresholds["shoulder_tilt_max_deg"]:
             issues.append(config.ISSUE_UNEVEN_SHOULDERS)
+
+    # We saw a shoulder but couldn't measure a single angle -> not enough to judge.
+    if not angles:
+        return PostureResult(
+            status=config.STATUS_NO_PERSON,
+            messages=[feedback.NO_PERSON_MESSAGE],
+        )
 
     status = config.STATUS_GOOD if not issues else config.STATUS_NEEDS_FIX
     messages = feedback.messages_for(issues) if issues else [feedback.GOOD_MESSAGE]

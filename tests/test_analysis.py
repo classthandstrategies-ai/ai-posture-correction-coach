@@ -52,6 +52,18 @@ def test_uneven_shoulders_detected():
     assert config.ISSUE_UNEVEN_SHOULDERS in result.issues
 
 
+def test_person_assessed_even_when_hips_not_visible():
+    # Sitting at a desk: hips are off-screen / barely seen, but shoulders and
+    # ears are clear. The app must STILL recognise the person and judge the neck
+    # and shoulders (it just skips the back check).
+    pose = good_pose(left_hip=(125, 320, 0.1), right_hip=(275, 320, 0.1))
+    result = analyze(pose)
+    assert result.status != config.STATUS_NO_PERSON
+    assert "neck_deg" in result.angles
+    assert "shoulder_tilt_deg" in result.angles
+    assert "torso_deg" not in result.angles  # back skipped because no hips
+
+
 def test_no_landmarks_is_no_person():
     assert analyze(None).status == config.STATUS_NO_PERSON
     assert analyze({}).status == config.STATUS_NO_PERSON

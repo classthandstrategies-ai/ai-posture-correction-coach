@@ -62,8 +62,10 @@ class PoseDetector:
             static_image_mode=static_image_mode,
             model_complexity=model_complexity,
             enable_segmentation=False,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
+            # Lowered from 0.5 so the model still recognises you when only your
+            # head and shoulders are in the webcam (typical when sitting close).
+            min_detection_confidence=0.3,
+            min_tracking_confidence=0.3,
         )
 
     def detect(self, image_bgr) -> Optional[Dict[str, tuple]]:
