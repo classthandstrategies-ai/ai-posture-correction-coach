@@ -4,52 +4,48 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Posture Correction Coach</title>
-  <meta name="description" content="Check your sitting posture with AI. Take a photo and get instant feedback." />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <span>Posture&nbsp;Coach</span>
-    </div>
-    <a class="ghost-link" href="https://github.com/classthandstrategies-ai/ai-posture-correction-coach" target="_blank" rel="noopener">GitHub</a>
+  <header class="site-header">
+    <h1>AI Posture Correction Coach</h1>
+    <p class="subtitle">Project Exhibition-I &middot; Computer Vision mini-project</p>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <h1>Is your posture <span class="grad">healthy?</span></h1>
-      <p class="sub">Take a photo with your webcam and our AI checks your neck, back
-        and shoulders in a second. No sign-up, nothing stored.</p>
-    </section>
+  <main class="container">
+    <p class="intro">
+      Take a photo with your webcam and the program checks your neck, back and
+      shoulders using pose estimation. All the checking is done in Python on the
+      server; this page only takes the photo and shows the result.
+    </p>
 
-    <section class="grid">
-      <!-- LEFT: camera -->
-      <div class="card">
-        <h2 class="card-title">1 · Take a photo</h2>
+    <div class="panels">
+      <!-- Camera panel -->
+      <section class="panel">
+        <h2>Step 1 &mdash; Take a photo</h2>
         <div class="stage">
           <video id="video" autoplay playsinline muted></video>
-          <canvas id="canvas" hidden></canvas>
-          <div id="camMsg" class="cam-msg">Click “Start camera”.</div>
+          <p id="camMsg" class="stage-msg">Click "Start camera" to begin.</p>
         </div>
-        <div class="row">
-          <button id="startBtn" class="btn">Start camera</button>
-          <button id="shotBtn" class="btn btn-primary" disabled>Analyze my posture</button>
+        <canvas id="canvas" hidden></canvas>
+        <div class="buttons">
+          <button id="startBtn">Start camera</button>
+          <button id="shotBtn" disabled>Check my posture</button>
         </div>
-        <div class="or">or</div>
+        <p class="or">or</p>
         <label class="upload">
-          Choose a photo instead
+          Upload a photo instead
           <input id="fileInput" type="file" accept="image/*" hidden />
         </label>
-        <p class="hint">Tip: sit sideways to the camera for the best neck &amp; back reading.</p>
-      </div>
+        <p class="note">Tip: sit sideways to the camera to check your neck and back.</p>
+      </section>
 
-      <!-- RIGHT: result -->
-      <div class="card">
-        <h2 class="card-title">2 · Your result</h2>
-        <div id="resultStage" class="stage result-empty">
-          <div id="resultImgWrap" hidden><img id="resultImg" alt="Your posture with the detected skeleton" /></div>
-          <div id="placeholder" class="placeholder">Your annotated result will appear here.</div>
+      <!-- Result panel -->
+      <section class="panel">
+        <h2>Step 2 &mdash; Result</h2>
+        <div class="stage">
+          <div id="resultImgWrap" hidden><img id="resultImg" alt="Detected pose" /></div>
+          <p id="placeholder" class="stage-msg">The result will appear here.</p>
           <div id="spinner" class="spinner" hidden></div>
         </div>
         <div id="verdict" class="verdict" hidden>
@@ -57,21 +53,18 @@
           <div id="angles" class="chips"></div>
         </div>
         <ul id="advice" class="advice"></ul>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="explain">
-      <h3>How it works (in plain words)</h3>
+    <section class="how">
+      <h2>How it works</h2>
       <ol>
-        <li><b>Find the body:</b> Google's MediaPipe model finds 33 points on your body (shoulders, hips, ears…).</li>
-        <li><b>Measure angles:</b> Python measures how far your neck and back lean from straight-up.</li>
-        <li><b>Apply rules:</b> if an angle is outside the healthy range, we flag it and suggest a fix.</li>
+        <li><b>Find the body.</b> The MediaPipe pose model finds 33 points on the body (shoulders, hips, ears and so on).</li>
+        <li><b>Measure angles.</b> Simple trigonometry measures how far the neck and back lean from vertical.</li>
+        <li><b>Apply rules.</b> If an angle is outside the normal range, it is flagged with a suggestion.</li>
       </ol>
-      <p class="tiny">100% of the analysis runs in Python. This page only takes the photo and shows the answer.</p>
     </section>
   </main>
-
-  <footer class="foot">Built for Project Exhibition-I · Computer Vision demo · Photos are analyzed in memory and never saved.</footer>
 
   <script src="/static/app.js"></script>
 </body>

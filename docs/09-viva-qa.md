@@ -1,6 +1,6 @@
-# 09 · Viva / Reviewer Q&A
+# 09 - Viva / Reviewer Q&A
 
-Rehearse these. Answers are short and honest — say what's true, don't over-claim.
+Rehearse these. Answers are short and honest - say what's true, don't over-claim.
 
 ## Concept questions
 
@@ -11,7 +11,7 @@ time how to fix their posture.
 
 **Q: Is this really AI, or just if-else?**
 Both, on purpose. The **perception** step (finding 33 body points) is a
-pre-trained **deep-learning** model doing inference — that's the AI. On top we add
+pre-trained **deep-learning** model doing inference - that's the AI. On top we add
 an **explainable rule layer** (angles vs thresholds). This "AI + transparent rules"
 design is common in real products because it's accurate *and* easy to justify.
 
@@ -21,8 +21,8 @@ compute. MediaPipe is already trained by Google, accurate, fast, free, and runs 
 a laptop CPU in real time. Rebuilding it would add no value to the project.
 
 **Q: Then where is *your* work / your data?**
-Two places: (1) the **posture logic** — the angle maths and rules are ours; (2) our
-**own dataset** — we collected and labelled posture photos, used them to
+Two places: (1) the **posture logic** - the angle maths and rules are ours; (2) our
+**own dataset** - we collected and labelled posture photos, used them to
 *calibrate* the healthy thresholds, and *measured* the app's accuracy (doc 11).
 
 **Q: Why measure angles instead of comparing images?**
@@ -35,7 +35,7 @@ MediaPipe provides the AI that locates the joints; OpenCV handles the pictures.
 They work together.
 
 **Q: What are the 33 landmarks?**
-Named body points from Google's BlazePose layout — nose, eyes, ears, shoulders,
+Named body points from Google's BlazePose layout - nose, eyes, ears, shoulders,
 elbows, wrists, hips, knees, ankles, etc. We use 9 of them (ears, shoulders, hips,
 knees, nose) for posture.
 
@@ -46,35 +46,35 @@ Inference = *using* the trained model to predict on a new image (what we do).
 ## Technical / code questions
 
 **Q: Walk me through what happens to one frame.**
-See [doc 03](03-pipeline-how-it-works.md): read image → BGR→RGB → MediaPipe finds
-landmarks → scale to pixels → pick the visible side → measure 3 angles → compare to
-thresholds → GOOD/NEEDS_FIX + advice → draw skeleton & banner.
+See [doc 03](03-pipeline-how-it-works.md): read image -> BGR->RGB -> MediaPipe finds
+landmarks -> scale to pixels -> pick the visible side -> measure 3 angles -> compare to
+thresholds -> GOOD/NEEDS_FIX + advice -> draw skeleton & banner.
 
 **Q: How exactly do you compute the neck angle?**
-Take the shoulder and the ear. Measure how far the shoulder→ear line leans from
+Take the shoulder and the ear. Measure how far the shoulder->ear line leans from
 vertical using `atan2(dx, height)`. Above 40° we flag "forward head". Formula and
 code in [doc 05](05-posture-rules-and-math.md).
 
 **Q: Where do the threshold numbers come from?**
 Sensible defaults (40°/12°/7°), which we can **calibrate** from our own "good"
-photos using `mean + 2·std` (`scripts/calibrate_thresholds.py`). Data-driven, not
+photos using `mean + 2-std` (`scripts/calibrate_thresholds.py`). Data-driven, not
 guessed.
 
 **Q: Did you hit any bugs? How did you find them?**
-Yes — testing on a real photo, the shoulder tilt read **177.8°** instead of ~2°.
+Yes - testing on a real photo, the shoulder tilt read **177.8°** instead of ~2°.
 When you face the camera, MediaPipe's "left" shoulder is on the image's right, so
 our left/right subtraction wrapped the angle near 180°. We fixed it by using
 absolute gaps and added a regression test. (Good story: it shows we *tested* and
 *debugged*, not just wrote code.)
 
 **Q: How is it 100% Python if there's a website?**
-All the logic — detection, angle maths, decisions — is Python in `posture_engine`.
+All the logic - detection, angle maths, decisions - is Python in `posture_engine`.
 The web page has a little unavoidable HTML/JS to open the camera and show the
 result; it does **no** posture logic. See [doc 02](02-architecture.md).
 
 **Q: Why two separate apps?**
 A website's server (especially serverless) is short-lived and has no camera, so it
-can't stream live video — it analyses one photo. Live real-time video runs locally
+can't stream live video - it analyses one photo. Live real-time video runs locally
 where the camera is. Both share one engine.
 
 **Q: How do you know it's accurate?**

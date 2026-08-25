@@ -1,29 +1,29 @@
-# 02 · Architecture — two apps, one brain
+# 02 - Architecture - two apps, one brain
 
 ## The big picture
 
 ```
-                        ┌───────────────────────────┐
-                        │      posture_engine/       │  ← the ONE shared "brain"
-                        │  (100% Python, no camera,  │     (all the real logic)
-                        │   no web — just logic)     │
-                        │                            │
-                        │  pose.py     geometry.py   │
-                        │  analysis.py feedback.py   │
-                        │  config.py                 │
-                        └───────────▲────────────▲───┘
-                                    │            │
-              imports the brain     │            │   imports the brain
-                        ┌───────────┴──┐      ┌──┴───────────────┐
-                        │ app_local.py │      │  webapp/main.py  │
-                        │ (desktop)    │      │  (FastAPI server)│
-                        │              │      │        ▲         │
-                        │ webcam ↔ you │      │        │ HTTP    │
-                        └──────────────┘      │   webapp/static/ │
-                         real-time video      │  (HTML/CSS/JS)   │
-                                              │   1 photo at a   │
-                                              │   time in browser│
-                                              └──────────────────┘
+ ┌───────────────────────────┐
+ | posture_engine/ | ← the ONE shared "brain"
+ | (100% Python, no camera, | (all the real logic)
+ | no web - just logic) |
+ | |
+ | pose.py geometry.py |
+ | analysis.py feedback.py |
+ | config.py |
+ └───────────▲────────────▲───┘
+ | |
+ imports the brain | | imports the brain
+ ┌───────────┴──┐ ┌──┴───────────────┐
+ | app_local.py | | webapp/main.py |
+ | (desktop) | | (FastAPI server) |
+ | | | ▲ |
+ | webcam to you | | | HTTP |
+ └──────────────┘ | webapp/static/ |
+ real-time video | (HTML/CSS/JS) |
+ | 1 photo at a |
+ | time in browser |
+ └──────────────────┘
 ```
 
 ## Why two frontends?
@@ -50,31 +50,31 @@ twice. Instead, **both import `posture_engine`**, so:
 
 ## What each part is responsible for
 
-- **`posture_engine/pose.py`** — the only file that uses MediaPipe + OpenCV. Turns
-  a picture into named body points and draws the skeleton.
-- **`posture_engine/geometry.py`** — plain maths (angles, distances). No AI.
-- **`posture_engine/analysis.py`** — the rules that turn angles into GOOD / NEEDS_FIX.
-- **`posture_engine/feedback.py`** — friendly wording of the advice.
-- **`posture_engine/config.py`** — all the threshold numbers in one place.
-- **`app_local.py`** — the webcam loop (capture → analyse → draw → repeat).
-- **`webapp/main.py`** — a small web server with one main job: receive a photo,
-  call the engine, send back the verdict + annotated image as JSON.
-- **`webapp/static/`** — the web page. The **only** JavaScript in the project; it
-  just opens the camera and shows the answer. **No posture logic lives here.**
+- **`posture_engine/pose.py`** - the only file that uses MediaPipe + OpenCV. Turns
+ a picture into named body points and draws the skeleton.
+- **`posture_engine/geometry.py`** - plain maths (angles, distances). No AI.
+- **`posture_engine/analysis.py`** - the rules that turn angles into GOOD / NEEDS_FIX.
+- **`posture_engine/feedback.py`** - friendly wording of the advice.
+- **`posture_engine/config.py`** - all the threshold numbers in one place.
+- **`app_local.py`** - the webcam loop (capture -> analyse -> draw -> repeat).
+- **`webapp/main.py`** - a small web server with one main job: receive a photo,
+ call the engine, send back the verdict + annotated image as JSON.
+- **`webapp/static/`** - the web page. The **only** JavaScript in the project; it
+ just opens the camera and shows the answer. **No posture logic lives here.**
 
 ## "Is it really 100% Python?"
 All the **thinking** (detecting the body, measuring angles, deciding good/bad) is
 Python. The website needs a tiny bit of unavoidable browser code (HTML to show the
 page, ~120 lines of JavaScript to open the webcam and send the photo). That glue
-does **zero** posture logic — it's the equivalent of the "Open" and "Print"
-buttons. We state this openly; see [09 · Viva Q&A](09-viva-qa.md).
+does **zero** posture logic - it's the equivalent of the "Open" and "Print"
+buttons. We state this openly; see [09 - Viva Q&A](09-viva-qa.md).
 
 ## Data flow of one web request
-1. Browser takes a photo → base64 text.
+1. Browser takes a photo -> base64 text.
 2. `POST /api/analyze` sends it to `webapp/main.py`.
 3. Server decodes it to an OpenCV image.
-4. `PoseDetector.detect()` → 33 landmarks.
-5. `analyze()` → angles + GOOD/NEEDS_FIX + advice.
-6. `PoseDetector.draw()` → an annotated image.
+4. `PoseDetector.detect()` -> 33 landmarks.
+5. `analyze()` -> angles + GOOD/NEEDS_FIX + advice.
+6. `PoseDetector.draw()` -> an annotated image.
 7. Server replies with JSON (verdict + annotated image).
 8. Browser shows it.

@@ -115,7 +115,7 @@ function render(data) {
   // status pill
   verdict.hidden = false;
   const map = {
-    GOOD: ["good", "Great posture 🎉"],
+    GOOD: ["good", "Good posture"],
     NEEDS_FIX: ["bad", "Needs a fix"],
     NO_PERSON: ["warn", "No person detected"],
   };
